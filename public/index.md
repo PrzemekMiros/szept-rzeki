@@ -21,7 +21,7 @@ Planer dostępny na stronie jest demonstracją. Nie sprawdza dostępności, nie 
 
 ## Ważne informacje
 
-- Dokładny adres, dojazd, parking i godziny otwarcia nie zostały jeszcze potwierdzone.
+- Adres przystani: Michałów Parcele. Szczegółowe wskazówki dojazdu, parking i godziny otwarcia zostaną uzupełnione po potwierdzeniu.
 - Rezerwacje online nie są dostępne.
 - Ceny i szczegóły oferty nie zostały potwierdzone.
 - Fotografie są inspiracyjne i nie przedstawiają potwierdzonej lokalizacji.

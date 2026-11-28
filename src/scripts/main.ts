@@ -163,6 +163,49 @@ const updateReviewButtons = () => { $<HTMLButtonElement>('#reviews-prev').disabl
 track.addEventListener('scroll', updateReviewButtons, {passive:true});
 new ResizeObserver(updateReviewButtons).observe(track);
 
+const reservationDialog = $<HTMLDialogElement>('#reservation-dialog');
+const reservationForm = $<HTMLFormElement>('#reservation-form');
+const reservationFormView = $('#reservation-form-view');
+const reservationSuccess = $('#reservation-success');
+const reservationError = $('#reservation-error');
+const reservationDate = $<HTMLInputElement>('#reservation-date');
+const reservationSubmit = reservationForm.querySelector<HTMLButtonElement>('[type="submit"]')!;
+const localDateValue = (date: Date) => {
+ const offset = date.getTimezoneOffset();
+ return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+};
+document.querySelectorAll<HTMLElement>('[data-reservation-open]').forEach(button => button.addEventListener('click', () => {
+ reservationFormView.hidden = false;
+ reservationSuccess.hidden = true;
+ reservationError.hidden = true;
+ reservationDate.min = localDateValue(new Date());
+ openDialog(reservationDialog);
+}));
+reservationForm.addEventListener('submit', async event => {
+ event.preventDefault();
+ if (!reservationForm.reportValidity()) return;
+ reservationSubmit.disabled = true;
+ reservationSubmit.firstChild!.textContent = 'Wysyłanie… ';
+ reservationError.hidden = true;
+ try {
+  const formData = new FormData(reservationForm);
+  const body = new URLSearchParams();
+  formData.forEach((value, key) => body.append(key, String(value)));
+  const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+  if (!response.ok) throw new Error(`Reservation form returned ${response.status}`);
+  reservationForm.reset();
+  reservationFormView.hidden = true;
+  reservationSuccess.hidden = false;
+  reservationDialog.scrollTop = 0;
+ } catch (error) {
+  reservationError.hidden = false;
+  console.error('Unable to send reservation request.', error);
+ } finally {
+  reservationSubmit.disabled = false;
+  reservationSubmit.firstChild!.textContent = 'Wyślij zapytanie ';
+ }
+});
+
 // Preference-only planner. A real availability provider must be connected before enabling bookings.
 const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
